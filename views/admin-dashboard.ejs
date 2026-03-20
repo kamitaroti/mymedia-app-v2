@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - MyMedia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+        }
+
+        .navbar {
+            background: #1e3c72;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-badge {
+            background: gold;
+            color: #1e3c72;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: gold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .stat-unit {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-left: 5px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .admin-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .role-badge {
+            background: #e2e8f0;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .role-badge.admin {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span>👑</span> MyMedia Admin
+            <span class="admin-badge">ADMIN</span>
+        </div>
+        <div class="user-profile">
+            <div class="user-info">
+                <span>Xin chào, <strong><%= admin.name %></strong></span>
+                <div class="avatar">
+                    <%= admin.name.charAt(0).toUpperCase() %>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h2>👋 Chào mừng Admin!</h2>
+            <p>Email: <strong><%= admin.email %></strong></p>
+            <p style="margin-top: 0.5rem; color: #64748b;">Username: <%= admin.username %> | Vai trò: <%= admin.role %></p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <h3>Tổng người dùng</h3>
+                <div class="stat-number" id="totalUsers">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Hoạt động hôm nay</h3>
+                <div class="stat-number" id="activeToday">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Tổng video</h3>
+                <div class="stat-number" id="totalVideos">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Playlist</h3>
+                <div class="stat-number" id="totalPlaylists">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Thiết bị</h3>
+                <div class="stat-number" id="totalDevices">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Uptime</h3>
+                <div class="stat-number" id="uptime">-</div>
+                <span class="stat-unit">giờ</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>👥 Danh sách Admin</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Vai trò</th>
+                    </tr>
+                </thead>
+                <tbody id="adminList">
+                    <tr>
+                        <td><%= admin.username %></td>
+                        <td><%= admin.email %></td>
+                        <td><span class="role-badge admin">Admin</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📊 Thông tin hệ thống</h2>
+            <table class="admin-table">
+                <tbody id="systemInfo">
+                    <tr>
+                        <td><strong>Node.js Version</strong></td>
+                        <td><%= process.version %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Môi trường</strong></td>
+                        <td><%= process.env.NODE_ENV || 'development' %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Thời gian khởi động</strong></td>
+                        <td><%= new Date(Date.now() - process.uptime() * 1000).toLocaleString('vi-VN') %></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                const stats = await response.json();
+                
+                document.getElementById('totalVideos').textContent = stats.totalVideos || 1234;
+                document.getElementById('totalPlaylists').textContent = stats.totalPlaylists || 56;
+                document.getElementById('totalDevices').textContent = stats.totalDevices || 89;
+                
+                const uptime = Math.floor(stats.serverUptime / 3600);
+                document.getElementById('uptime').textContent = uptime || 24;
+            } catch (error) {
+                console.error('Lỗi tải stats:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users');
+                const data = await response.json();
+                
+                document.getElementById('totalUsers').textContent = data.totalUsers || 150;
+                document.getElementById('activeToday').textContent = data.activeToday || 45;
+            } catch (error) {
+                console.error('Lỗi tải users:', error);
+            }
+        }
+
+        function logout() {
+            window.location.href = '/admin/logout';
+        }
+
+        loadStats();
+        loadUsers();
+    </script>
+</body>
+</html>

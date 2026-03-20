@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyMedia - Trang chủ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .landing {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            max-width: 1200px;
+        }
+
+        .title {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.95;
+            animation: fadeInUp 1s;
+        }
+
+        .login-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: fadeIn 1.5s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            background: #f0f0f0;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+            animation: fadeIn 2s;
+        }
+
+        .feature {
+            padding: 2rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: 0.3s;
+        }
+
+        .feature:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .feature h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="landing">
+        <h1 class="title">📱 MyMedia</h1>
+        <p class="subtitle">Lưu trữ và quản lý media cá nhân, kết nối với YouTube của bạn</p>
+        
+        <a href="/auth/google">
+            <button class="login-btn">
+                Đăng nhập với Google
+            </button>
+        </a>
+
+        <div class="features">
+            <div class="feature">
+                <h3>📁 Quản lý thiết bị</h3>
+                <p>Lưu trữ file, ảnh, video từ thiết bị của bạn một cách an toàn và dễ dàng</p>
+            </div>
+            <div class="feature">
+                <h3>▶️ Kết nối YouTube</h3>
+                <p>Xem video, playlist từ tài khoản YouTube của bạn ngay trong ứng dụng</p>
+            </div>
+            <div class="feature">
+                <h3>💾 Lưu trữ thông minh</h3>
+                <p>Đồng bộ dữ liệu mọi lúc mọi nơi với công nghệ đồng bộ hiện đại</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

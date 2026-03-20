@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyMedia - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.3s, color 0.2s, border-color 0.2s;
+        }
+
+        /* ===== BIẾN MÀU ===== */
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --hover-bg: #f8fafc;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --shadow-hover: 0 8px 24px rgba(0,0,0,0.1);
+            --navbar-bg: linear-gradient(135deg, #1e3c72, #2a5298);
+            --navbar-text: white;
+            --input-bg: white;
+            --input-border: #e2e8f0;
+            --youtube-color: #ff0000;
+            --device-color: #2196f3;
+            --liked-color: #ff4081;
+            --playlist-color: #4caf50;
+            --image-color: #4caf50;
+            --video-color: #ff0000;
+            --audio-color: #ff4081;
+            --upload-progress: #4caf50;
+            --search-highlight: #ffff00;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #475569;
+            --hover-bg: #475569;
+            --shadow: 0 4px 12px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 24px rgba(0,0,0,0.4);
+            --navbar-bg: #0f172a;
+            --navbar-text: #f1f5f9;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+            --upload-progress: #4caf50;
+            --search-highlight: #ffff00;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .navbar {
+            background: var(--navbar-bg);
+            color: var(--navbar-text);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.hidden {
+            display: none;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .theme-icon {
+            font-size: 1.2rem;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .theme-icon.active {
+            background: white;
+            color: #1e3c72;
+        }
+
+        [data-theme="dark"] .theme-icon.active {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: gold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        /* ===== STATS TỔNG HỢP ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--hover-bg);
+        }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        /* ===== 2 CỘT RIÊNG BIỆT ===== */
+        .two-columns {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .column {
+            flex: 1;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            min-height: 600px;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .column-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .column-header .youtube-icon {
+            color: var(--youtube-color);
+            font-size: 2rem;
+        }
+
+        .column-header .device-icon {
+            color: var(--device-color);
+            font-size: 2rem;
+        }
+
+        /* ===== TABS TRONG CỘT ===== */
+        .column-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .column-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            background: var(--hover-bg);
+            cursor: pointer;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+
+        .column-tab.active {
+            background: var(--navbar-bg);
+            color: white;
+        }
+
+        .column-tab.youtube-tab.active {
+            background: var(--youtube-color);
+        }
+
+        .column-tab.device-tab.active {
+            background: var(--device-color);
+        }
+
+        /* ===== CONTENT GRID ===== */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .video-item {
+            background: var(--hover-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .video-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--youtube-color);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .video-thumb {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .video-info {
+            padding: 0.8rem;
+        }
+
+        .video-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-channel {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .video-meta {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+
+        .video-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .playlist-item {
+            background: var(--hover-bg);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            gap: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .playlist-item:hover {
+            border-color: var(--playlist-color);
+            transform: translateX(5px);
+        }
+
+        .playlist-thumb {
+            width: 80px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .playlist-info {
+            flex: 1;
+        }
+
+        .playlist-title {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .playlist-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== DEVICE FILE CARDS ===== */
+        .device-file-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: 0.3s;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .device-file-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--device-color);
+        }
+
+        .file-thumbnail {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: var(--hover-bg);
+            overflow: hidden;
+        }
+
+        .file-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-thumbnail.video-thumbnail {
+            position: relative;
+        }
+
+        .file-thumbnail video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+
+        .device-file-card:hover .play-icon {
+            opacity: 1;
+        }
+
+        .file-icon-large {
+            width: 100%;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            background: var(--hover-bg);
+        }
+
+        .file-type-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            background: var(--device-color);
+            z-index: 2;
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .file-info {
+            padding: 0.8rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: var(--text-primary);
+        }
+
+        .file-meta {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .file-actions {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            display: flex;
+            gap: 0.3rem;
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 3;
+        }
+
+        .device-file-card:hover .file-actions {
+            opacity: 1;
+        }
+
+        .file-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .file-action-btn:hover {
+            background: var(--device-color);
+            transform: scale(1.1);
+        }
+
+        .file-checkbox {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: white;
+            border: 2px solid var(--border-color);
+            z-index: 4;
+            cursor: pointer;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .device-file-card:hover .file-checkbox {
+            opacity: 1;
+        }
+
+        .file-checkbox.checked {
+            opacity: 1;
+            background: var(--device-color);
+            border-color: var(--device-color);
+        }
+
+        .file-checkbox.checked::after {
+            content: "✓";
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* ===== UPLOAD AREA ===== */
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+            background: var(--hover-bg);
+        }
+
+        .upload-area:hover {
+            border-color: var(--device-color);
+            background: var(--bg-card);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--device-color);
+            background: rgba(33, 150, 243, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-upload {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill-upload {
+            height: 100%;
+            background: var(--upload-progress);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        #uploadStatus {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: block;
+        }
+
+        .device-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .device-action-btn {
+            background: var(--hover-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .device-action-btn:hover {
+            background: var(--device-color);
+            color: white;
+            border-color: var(--device-color);
+            transform: translateY(-2px);
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: var(--hover-bg);
+            border-radius: 12px;
+            align-items: center;
+        }
+
+        .select-all-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .select-all-btn:hover {
+            background: var(--device-color);
+            color: white;
+        }
+
+        .bulk-download-btn {
+            background: var(--device-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        .bulk-download-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .bulk-download-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .invalid-file-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ef4444;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-hover);
+            z-index: 10000;
+            animation: slideInRight 0.3s;
+            max-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        
+        /* ===== IMAGE VIEWER MODAL ===== */
+        .image-viewer-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-viewer-container {
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-viewer-header {
+            padding: 1rem 1.5rem;
+            background: var(--navbar-bg);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .image-title {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .close-image-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-image-btn:hover {
+            background: #ef4444;
+        }
+
+        .image-viewer-content {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+        }
+
+        .viewer-image {
+            max-width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+        }
+
+        .image-viewer-footer {
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .viewer-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 30px;
+            background: var(--hover-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .viewer-btn:hover {
+            background: var(--device-color);
+            color: white;
+        }
+
+        .viewer-btn.close:hover {
+            background: #ef4444;
+        }
+
+        /* ===== DEVICE VIDEO PLAYER MODAL ===== */
+        .video-player-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-player-container {
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-player-header {
+            padding: 1rem 1.5rem;
+            background: var(--navbar-bg);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .video-title {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .close-video-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-video-btn:hover {
+            background: #ef4444;
+        }
+
+        .video-player-content {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        .device-video-player {
+            width: 100%;
+            max-height: 60vh;
+        }
+
+        .video-player-footer {
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .player-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 30px;
+            background: var(--hover-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .player-btn:hover {
+            background: var(--video-color);
+            color: white;
+        }
+
+        .player-btn.close:hover {
+            background: #ef4444;
+        }
+
+        /* ===== PLAYER MODAL ===== */
+        .player-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .player-modal.active {
+            display: flex;
+        }
+
+        .player-container {
+            width: 95%;
+            max-width: 1400px;
+            height: 95vh;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-header {
+            padding: 1rem 1.5rem;
+            background: var(--navbar-bg);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .player-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #ef4444;
+        }
+
+        .player-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .video-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        #youtube-player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .playlist-section {
+            flex: 1;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .playlist-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .playlist-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .playlist-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .playlist-item.active {
+            background: var(--youtube-color);
+            color: white;
+        }
+
+        .item-thumb {
+            width: 60px;
+            height: 34px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .player-controls {
+            padding: 1rem;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .control-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: var(--hover-bg);
+            border: none;
+            color: var(--text-primary);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .control-btn:hover {
+            background: var(--youtube-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .control-btn.active {
+            background: var(--youtube-color);
+            color: white;
+        }
+
+        .control-btn[title] {
+            position: relative;
+        }
+
+        .control-btn[title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--navbar-bg);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+
+        .progress-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--hover-bg);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--youtube-color);
+            border-radius: 3px;
+            width: 0%;
+        }
+
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--hover-bg);
+            border-radius: 12px;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .timer-controls input {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px;
+            color: var(--text-primary);
+        }
+
+        /* ===== SETTINGS DROPDOWN ===== */
+        .settings-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            bottom: 50px;
+            right: 0;
+            background: var(--bg-card);
+            min-width: 260px;
+            box-shadow: var(--shadow-hover);
+            border-radius: 16px;
+            z-index: 1000;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .dropdown-content.show {
+            display: block;
+            animation: slideUp 0.2s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-header {
+            padding: 12px 16px;
+            background: var(--navbar-bg);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quality-option, .speed-option {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .quality-option:hover, .speed-option:hover {
+            background: var(--hover-bg);
+        }
+
+        .quality-option.active, .speed-option.active {
+            background: linear-gradient(135deg, var(--youtube-color), #ff6b6b);
+            color: white;
+        }
+
+        .quality-option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: var(--hover-bg);
+            position: relative;
+        }
+
+        .quality-option.disabled:hover {
+            background: var(--hover-bg);
+            transform: none;
+        }
+
+        .quality-option.disabled .quality-badge {
+            background: var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .quality-option.disabled::after {
+            content: "🔒";
+            position: absolute;
+            right: 40px;
+            font-size: 0.8rem;
+            opacity: 0.5;
+        }
+
+        .quality-option:last-child, .speed-option:last-child {
+            border-bottom: none;
+        }
+
+        .quality-badge, .speed-badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: var(--hover-bg);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .quality-option.active .quality-badge,
+        .speed-option.active .speed-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .current-settings {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .setting-badge {
+            background: var(--hover-bg);
+            padding: 6px 12px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border-color);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .setting-badge:hover {
+            background: var(--youtube-color);
+            color: white;
+        }
+
+        .fullscreen-hint {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+        }
+
+        /* ===== FULLSCREEN MODE ===== */
+        .player-modal.fullscreen .player-container {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 0;
+        }
+
+        .player-modal.fullscreen .player-header {
+            display: none;
+        }
+
+        .player-modal.fullscreen .player-main {
+            flex: 1;
+        }
+
+        .player-modal.fullscreen .video-section {
+            flex: 1;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .player-modal.fullscreen .video-wrapper {
+            border-radius: 0;
+            padding-top: 0;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .player-modal.fullscreen .video-wrapper #youtube-player {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .player-modal.fullscreen .playlist-section {
+            display: none;
+        }
+
+        .player-modal.fullscreen .timer-controls {
+            display: none;
+        }
+
+        .player-modal.fullscreen .current-settings {
+            display: none;
+        }
+
+        .player-modal.fullscreen .player-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            min-width: 400px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 10px 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10000;
+        }
+
+        .player-modal.fullscreen:hover .player-controls {
+            opacity: 1;
+        }
+
+        .player-modal.fullscreen .exit-fullscreen-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .player-modal.fullscreen:hover .exit-fullscreen-btn {
+            opacity: 1;
+        }
+
+        .player-modal.fullscreen .exit-fullscreen-btn:hover {
+            background: var(--youtube-color);
+            transform: scale(1.1);
+        }
+
+        .player-modal.fullscreen .control-bar {
+            gap: 0.8rem;
+        }
+
+        .player-modal.fullscreen .control-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+
+        .player-modal.fullscreen .progress-container {
+            min-width: 200px;
+        }
+
+        .player-modal.fullscreen .progress-container span {
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .two-columns {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .dropdown-content {
+                right: auto;
+                left: 0;
+                min-width: 220px;
+            }
+            
+            .player-modal.fullscreen .player-controls {
+                min-width: 300px;
+                padding: 8px 15px;
+            }
+            
+            .player-modal.fullscreen .control-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+            
+            .player-modal.fullscreen .progress-container {
+                min-width: 120px;
+            }
+            
+            .file-actions {
+                opacity: 1;
+            }
+            
+            .device-actions {
+                flex-direction: column;
+            }
+            
+            .bulk-actions {
+                flex-wrap: wrap;
+            }
+            
+            .search-filters {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .filter-group select {
+                flex: 1;
+            }
+            
+            .ai-chatbot-window {
+                width: 300px;
+                height: 450px;
+                right: 0;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span>📱</span> MyMedia
+        </div>
+        
+        <div class="nav-controls">
+            <div class="theme-toggle" onclick="toggleTheme()">
+                <span class="theme-icon" id="light-icon">☀️</span>
+                <span class="theme-icon" id="dark-icon">🌙</span>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-info">
+                    <span><strong><%= user.displayName %></strong></span>
+                    <div class="avatar">
+                        <%= user.displayName.charAt(0).toUpperCase() %>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <h2>👋 Chào mừng trở lại!</h2>
+            <p>Email: <strong><%= user.emails[0].value %></strong></p>
+            <p style="margin-top: 0.5rem; color: var(--text-secondary);">ID: <%= user.id %></p>
+        </div>
+<!-- Nút kiểm tra kênh YouTube - GIỮ LẠI CÁI NÀY -->
+<div style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: flex-end; flex-wrap: wrap;">
+    <button class="device-action-btn" onclick="checkChannelInfo()" style="background: var(--youtube-color); color: white; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 5px;">
+        <span>🔍</span> Kiểm tra kênh YouTube
+    </button>
+    <button class="device-action-btn" onclick="refreshVideos()" style="background: var(--device-color); color: white; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 5px;">
+        <span>🔄</span> Làm mới video
+    </button>
+</div>
+
+        
+        <!-- Stats Tổng Hợp -->
+        <div class="stats-grid">
+            <div class="stat-card" onclick="showInColumn('youtube', 'videos')">
+                <div class="stat-icon">▶️</div>
+                <div class="stat-info">
+                    <h3>Video</h3>
+                    <div class="stat-number" id="totalVideos">0</div>
+                </div>
+            </div>
+            <div class="stat-card" onclick="showInColumn('youtube', 'playlists')">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <h3>Playlist</h3>
+                    <div class="stat-number" id="totalPlaylists">0</div>
+                </div>
+            </div>
+            <div class="stat-card" onclick="showInColumn('youtube', 'liked')">
+                <div class="stat-icon">❤️</div>
+                <div class="stat-info">
+                    <h3>Đã thích</h3>
+                    <div class="stat-number" id="totalLiked">0</div>
+                </div>
+            </div>
+            <div class="stat-card" onclick="showInColumn('device', 'files')">
+                <div class="stat-icon">📁</div>
+                <div class="stat-info">
+                    <h3>Thiết bị</h3>
+                    <div class="stat-number" id="totalFiles">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2 CỘT RIÊNG BIỆT -->
+        <div class="two-columns">
+            <!-- CỘT YOUTUBE -->
+            <div class="column" id="youtubeColumn">
+                <div class="column-header">
+                    <span class="youtube-icon">▶️</span>
+                    <h2>YouTube</h2>
+                </div>
+
+                <!-- Tabs trong cột YouTube -->
+                <div class="column-tabs">
+                    <div class="column-tab youtube-tab active" onclick="switchYoutubeTab('videos')">▶️ Videos</div>
+                    <div class="column-tab" onclick="switchYoutubeTab('playlists')">📋 Playlists</div>
+                    <div class="column-tab" onclick="switchYoutubeTab('liked')">❤️ Đã thích</div>
+                    <div class="column-tab" onclick="switchYoutubeTab('saved')">💾 Đã lưu</div>
+                </div>
+
+                <!-- Content theo tab -->
+                <div id="youtubeVideos" class="content-grid" style="display: grid;"></div>
+                <div id="youtubePlaylists" class="content-grid" style="display: none;"></div>
+                <div id="youtubeLiked" class="content-grid" style="display: none;"></div>
+                <div id="youtubeSaved" class="content-grid" style="display: none;"></div>
+            </div>
+
+            <!-- CỘT THIẾT BỊ -->
+            <div class="column" id="deviceColumn">
+                <div class="column-header">
+                    <span class="device-icon">📁</span>
+                    <h2>Thiết bị</h2>
+                </div>
+
+                <!-- Bulk actions -->
+                <div class="bulk-actions">
+                    <button class="select-all-btn" onclick="toggleSelectAll()" id="selectAllBtn">
+                        <span>☐</span> Chọn tất cả
+                    </button>
+                    <button class="bulk-download-btn" onclick="downloadSelectedFiles()" id="bulkDownloadBtn" disabled>
+                        <span>📥</span> Tải xuống (0)
+                    </button>
+                </div>
+
+                <!-- Nút chọn file/thư mục -->
+                <div class="device-actions">
+                    <button class="device-action-btn" onclick="document.getElementById('fileInput').click()">
+                        <i>📁</i> Chọn file
+                    </button>
+                    <button class="device-action-btn" onclick="document.getElementById('folderInput').click()">
+                        <i>📂</i> Chọn thư mục
+                    </button>
+                </div>
+
+                <!-- Upload area -->
+                <div class="upload-area" id="uploadArea" 
+                     ondragover="handleDragOver(event)" 
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event)"
+                     onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <h3>Kéo thả file vào đây</h3>
+                    <p style="color: var(--text-secondary);">Hoặc click để chọn ảnh, video, âm thanh...</p>
+                    
+                    <input type="file" id="fileInput" style="display: none" 
+                           onchange="uploadFile(this)" 
+                           multiple 
+                           accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx">
+                    
+                    <input type="file" id="folderInput" style="display: none" 
+                           webkitdirectory directory multiple 
+                           onchange="uploadFolder(this)">
+                    
+                    <div id="uploadProgress" style="display: none; margin-top: 10px; width: 100%;">
+                        <div class="progress-bar-upload">
+                            <div class="progress-fill-upload" id="uploadProgressFill"></div>
+                        </div>
+                        <span id="uploadStatus">Đang tải lên...</span>
+                    </div>
+                </div>
+
+                <!-- Tabs trong cột Thiết bị -->
+                <div class="column-tabs">
+                    <div class="column-tab device-tab active" onclick="switchDeviceTab('all')">📁 Tất cả</div>
+                    <div class="column-tab" onclick="switchDeviceTab('image')">📸 Ảnh</div>
+                    <div class="column-tab" onclick="switchDeviceTab('video')">🎥 Video</div>
+                    <div class="column-tab" onclick="switchDeviceTab('audio')">🎵 Âm thanh</div>
+                </div>
+
+                <!-- Device files grid -->
+                <div id="deviceFiles" class="content-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAYER MODAL -->
+    <div class="player-modal" id="playerModal">
+        <div class="player-container">
+            <div class="player-header">
+                <div class="player-header-left">
+                    <button class="back-btn" onclick="closePlayer()">←</button>
+                    <span class="player-title" id="currentPlaylistName">Đang phát</span>
+                </div>
+                <button class="close-btn" onclick="closePlayer()">✕</button>
+            </div>
+            
+            <div class="player-main">
+                <div class="video-section">
+                    <div class="video-wrapper" ondblclick="toggleFullscreen()">
+                        <div id="youtube-player"></div>
+                    </div>
+                    
+                    <div class="player-controls">
+                        <button class="exit-fullscreen-btn" onclick="toggleFullscreen()" title="Thoát full màn hình (ESC)">✕</button>
+                        
+                        <div class="current-settings">
+                            <span class="setting-badge" onclick="toggleSettingsMenu()" id="currentQualityBadge">
+                                <span>🔶</span> 1080p
+                            </span>
+                            <span class="setting-badge" onclick="toggleSettingsMenu()" id="currentSpeedBadge">
+                                <span>⚡</span> 1.0x
+                            </span>
+                            <div class="fullscreen-hint">
+                                <span>⛶ Phóng to • ESC thoát</span>
+                            </div>
+                        </div>
+
+                        <div class="control-bar">
+                            <button class="control-btn" onclick="togglePlayPause()" id="playPauseBtn" title="Play/Pause">⏸️</button>
+                            <button class="control-btn" onclick="previousVideo()" id="prevBtn" title="Video trước">⏮️</button>
+                            <button class="control-btn" onclick="nextVideo()" id="nextBtn" title="Video sau">⏭️</button>
+                            <button class="control-btn" onclick="toggleShuffle()" id="shuffleBtn" title="Xáo trộn">🔀</button>
+                            <button class="control-btn" onclick="toggleRepeat()" id="repeatBtn" title="Lặp lại">🔁</button>
+                            <button class="control-btn" onclick="toggleMute()" id="muteBtn" title="Tắt tiếng">🔊</button>
+                            
+                            <div class="progress-container">
+                                <span id="currentTime">0:00</span>
+                                <div class="progress-bar" id="progressBar" onclick="seekVideo(event)" title="Kéo để tua">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <span id="duration">0:00</span>
+                            </div>
+                            
+                            <div class="settings-dropdown">
+                                <button class="control-btn" onclick="toggleSettingsMenu()" id="settingsBtn" title="Cài đặt">⚙️</button>
+                                <div class="dropdown-content" id="settingsMenu">
+                                    <div class="dropdown-header">📺 CHẤT LƯỢNG VIDEO</div>
+                                    <div class="quality-option disabled" onclick="showQualityInfo()">
+                                        <span>🔷 4K Ultra HD</span>
+                                        <span class="quality-badge">2160p</span>
+                                    </div>
+                                    <div class="quality-option disabled" onclick="showQualityInfo()">
+                                        <span>🔷 2K Quad HD</span>
+                                        <span class="quality-badge">1440p</span>
+                                    </div>
+                                    <div class="quality-option disabled" onclick="showQualityInfo()">
+                                        <span>🔶 Full HD</span>
+                                        <span class="quality-badge">1080p</span>
+                                    </div>
+                                    <div class="quality-option disabled" onclick="showQualityInfo()">
+                                        <span>🔸 HD Ready</span>
+                                        <span class="quality-badge">720p</span>
+                                    </div>
+                                    <div class="quality-option disabled" onclick="showQualityInfo()">
+                                        <span>🔹 SD</span>
+                                        <span class="quality-badge">480p</span>
+                                    </div>
+                                    
+                                    <div style="padding: 8px 16px; background: var(--hover-bg); border-top: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-secondary);">
+                                        ⚠️ YouTube tự động điều chỉnh chất lượng
+                                    </div>
+                                    
+                                    <div class="dropdown-header" style="margin-top: 8px;">⚡ TỐC ĐỘ PHÁT</div>
+                                    <div class="speed-option" onclick="setSpeed(0.25)">
+                                        <span>🐢 Siêu chậm</span>
+                                        <span class="speed-badge">0.25x</span>
+                                    </div>
+                                    <div class="speed-option" onclick="setSpeed(0.5)">
+                                        <span>🐢 Chậm</span>
+                                        <span class="speed-badge">0.5x</span>
+                                    </div>
+                                    <div class="speed-option active" onclick="setSpeed(1.0)">
+                                        <span>⚡ Bình thường</span>
+                                        <span class="speed-badge">1.0x</span>
+                                    </div>
+                                    <div class="speed-option" onclick="setSpeed(1.25)">
+                                        <span>🚀 Nhanh</span>
+                                        <span class="speed-badge">1.25x</span>
+                                    </div>
+                                    <div class="speed-option" onclick="setSpeed(1.5)">
+                                        <span>🚀 Nhanh hơn</span>
+                                        <span class="speed-badge">1.5x</span>
+                                    </div>
+                                    <div class="speed-option" onclick="setSpeed(2.0)">
+                                        <span>🚀 Rất nhanh</span>
+                                        <span class="speed-badge">2.0x</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="control-btn" onclick="toggleFullscreen()" id="fullscreenBtn" title="Phóng to màn hình">⛶</button>
+                        </div>
+
+                        <div class="timer-controls">
+                            <span>⏰ Hẹn giờ:</span>
+                            <div>
+                                <input type="number" id="timerHours" min="0" max="5" value="0" style="width: 50px;"> giờ
+                                <input type="number" id="timerMinutes" min="0" max="59" value="0" style="width: 50px;"> phút
+                            </div>
+                            <button class="control-btn" onclick="startTimer()" id="timerStartBtn" title="Bắt đầu hẹn giờ">⏰</button>
+                            <span id="timerDisplay" style="display: none; margin-left: 10px; font-weight: 600;">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="playlist-section">
+                    <div class="playlist-header">
+                        <span>📋 Danh sách</span>
+                        <span id="playlistCount">0 video</span>
+                    </div>
+                    <div class="playlist-items" id="playlistSidebar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ===== THEME MANAGEMENT =====
+        function setTheme(theme) {
+            if (theme === 'auto') {
+                const hour = new Date().getHours();
+                document.body.setAttribute('data-theme', (hour >= 18 || hour < 6) ? 'dark' : 'light');
+            } else {
+                document.body.setAttribute('data-theme', theme);
+            }
+            localStorage.setItem('theme', theme);
+        }
+
+        function toggleTheme() {
+            const current = document.body.getAttribute('data-theme');
+            setTheme(current === 'light' ? 'dark' : 'light');
+        }
+
+        setTheme(localStorage.getItem('theme') || 'light');
+
+        // ===== VIDEO THẬT TỪ KÊNH CỦA BẠN =====
+        const myRealVideos = [
+            {
+                id: { videoId: 'olIi6aq6g8Y' },
+                snippet: {
+                    title: 'kỉ niệm all night',
+                    channelTitle: 'Tên kênh của bạn',
+                    thumbnails: { 
+                        medium: { 
+                            url: 'https://i.ytimg.com/vi/olIi6aq6g8Y/mqdefault.jpg' 
+                        } 
+                    },
+                    publishedAt: '2024-08-22T00:00:00Z'
+                }
+            },
+            {
+                id: { videoId: 'e6BAOhLkFdg' },
+                snippet: {
+                    title: 'Give Me Your Love Lyrics Speed Up Deamn Mutsuki Blue Archive Live2D',
+                    channelTitle: 'Tên kênh của bạn',
+                    thumbnails: { 
+                        medium: { 
+                            url: 'https://i.ytimg.com/vi/e6BAOhLkFdg/mqdefault.jpg' 
+                        } 
+                    },
+                    publishedAt: '2025-03-31T00:00:00Z'
+                }
+            }
+        ];
+
+        // ===== BIẾN TOÀN CỤC =====
+        let currentSpeed = 1.0;
+        let deviceFiles = [];
+        let savedVideos = [];
+        let selectedFiles = new Set();
+        let searchTimeout;
+        let player;
+        let currentPlaylist = [];
+        let currentIndex = 0;
+        let shuffleMode = false;
+        let repeatMode = false;
+        let progressInterval;
+        let timerInterval;
+
+        // ===== SWITCH TABS =====
+        function switchYoutubeTab(tab) {
+            document.querySelectorAll('#youtubeColumn .column-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#youtubeColumn .content-grid').forEach(g => g.style.display = 'none');
+            
+            if (tab === 'videos') {
+                document.querySelector('#youtubeColumn .column-tab').classList.add('active');
+                document.getElementById('youtubeVideos').style.display = 'grid';
+                loadYoutubeVideos();
+            } else if (tab === 'playlists') {
+                document.querySelectorAll('#youtubeColumn .column-tab')[1].classList.add('active');
+                document.getElementById('youtubePlaylists').style.display = 'grid';
+                loadYoutubePlaylists();
+            } else if (tab === 'liked') {
+                document.querySelectorAll('#youtubeColumn .column-tab')[2].classList.add('active');
+                document.getElementById('youtubeLiked').style.display = 'grid';
+                loadYoutubeLiked();
+            } else if (tab === 'saved') {
+                document.querySelectorAll('#youtubeColumn .column-tab')[3].classList.add('active');
+                document.getElementById('youtubeSaved').style.display = 'grid';
+                loadYoutubeSaved();
+            }
+        }
+
+        function switchDeviceTab(tab) {
+            document.querySelectorAll('#deviceColumn .column-tab').forEach(t => t.classList.remove('active'));
+            
+            selectedFiles.clear();
+            updateBulkDownloadButton();
+            
+            if (tab === 'all') {
+                document.querySelector('#deviceColumn .column-tab').classList.add('active');
+                displayDeviceFiles(deviceFiles, 'all');
+            } else if (tab === 'image') {
+                document.querySelectorAll('#deviceColumn .column-tab')[1].classList.add('active');
+                displayDeviceFiles(deviceFiles, 'image');
+            } else if (tab === 'video') {
+                document.querySelectorAll('#deviceColumn .column-tab')[2].classList.add('active');
+                displayDeviceFiles(deviceFiles, 'video');
+            } else if (tab === 'audio') {
+                document.querySelectorAll('#deviceColumn .column-tab')[3].classList.add('active');
+                displayDeviceFiles(deviceFiles, 'audio');
+            }
+        }
+
+        // ===== BULK DOWNLOAD FUNCTIONS =====
+        function toggleSelectAll() {
+            const grid = document.getElementById('deviceFiles');
+            const fileCards = grid.querySelectorAll('.device-file-card');
+            const selectAllBtn = document.getElementById('selectAllBtn');
+            
+            if (selectedFiles.size === fileCards.length) {
+                selectedFiles.clear();
+                selectAllBtn.innerHTML = '<span>☐</span> Chọn tất cả';
+            } else {
+                selectedFiles.clear();
+                fileCards.forEach(card => {
+                    const fileId = card.getAttribute('data-file-id');
+                    if (fileId) selectedFiles.add(fileId);
+                });
+                selectAllBtn.innerHTML = '<span>☑</span> Bỏ chọn tất cả';
+            }
+            
+            updateFileCheckboxes();
+            updateBulkDownloadButton();
+        }
+
+        function toggleFileSelection(fileId, checkbox) {
+            if (selectedFiles.has(fileId)) {
+                selectedFiles.delete(fileId);
+                checkbox.classList.remove('checked');
+            } else {
+                selectedFiles.add(fileId);
+                checkbox.classList.add('checked');
+            }
+            
+            const grid = document.getElementById('deviceFiles');
+            const fileCards = grid.querySelectorAll('.device-file-card');
+            const selectAllBtn = document.getElementById('selectAllBtn');
+            
+            if (selectedFiles.size === fileCards.length) {
+                selectAllBtn.innerHTML = '<span>☑</span> Bỏ chọn tất cả';
+            } else {
+                selectAllBtn.innerHTML = '<span>☐</span> Chọn tất cả';
+            }
+            
+            updateBulkDownloadButton();
+        }
+
+        function updateFileCheckboxes() {
+            document.querySelectorAll('.file-checkbox').forEach(checkbox => {
+                const fileId = checkbox.getAttribute('data-file-id');
+                if (selectedFiles.has(fileId)) {
+                    checkbox.classList.add('checked');
+                } else {
+                    checkbox.classList.remove('checked');
+                }
+            });
+        }
+
+        function updateBulkDownloadButton() {
+            const btn = document.getElementById('bulkDownloadBtn');
+            const count = selectedFiles.size;
+            btn.disabled = count === 0;
+            btn.innerHTML = `<span>📥</span> Tải xuống (${count})`;
+        }
+
+        async function downloadSelectedFiles() {
+            if (selectedFiles.size === 0) return;
+            
+            const selectedFileIds = Array.from(selectedFiles);
+            
+            if (selectedFileIds.length === 1) {
+                const file = deviceFiles.find(f => f.id.toString() === selectedFileIds[0]);
+                if (file) {
+                    downloadFile(file.url, file.name);
+                }
+            } else {
+                showNotification(`📦 Đang chuẩn bị ${selectedFileIds.length} file...`, 2000);
+                
+                try {
+                    const response = await fetch('/api/device/download-multiple', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fileIds: selectedFileIds })
+                    });
+                    
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `mymedia_files_${new Date().toISOString().slice(0,10)}.zip`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+                        
+                        showNotification(`✅ Đã tải ${selectedFileIds.length} file!`, 3000);
+                    } else {
+                        showNotification('❌ Tải file thất bại', 3000);
+                    }
+                } catch (error) {
+                    console.error('Lỗi tải nhiều file:', error);
+                    showNotification('❌ Có lỗi xảy ra', 3000);
+                }
+            }
+        }
+
+        // ===== LOAD DATA =====
+        async function loadStats() {
+            try {
+                const playlistsRes = await fetch('/api/youtube/playlists');
+                const playlistsData = await playlistsRes.json();
+                document.getElementById('totalPlaylists').textContent = playlistsData.items?.length || 50;
+                
+                const likedRes = await fetch('/api/youtube/liked');
+                const likedData = await likedRes.json();
+                document.getElementById('totalLiked').textContent = likedData.items?.length || 47;
+                
+                const savedRes = await fetch('/api/saved-videos');
+                savedVideos = await savedRes.json();
+                document.getElementById('totalVideos').textContent = savedVideos.length || 2;
+                
+                const filesRes = await fetch('/api/device/files');
+                deviceFiles = await filesRes.json();
+                document.getElementById('totalFiles').textContent = deviceFiles.length || 0;
+                
+                loadYoutubeVideos();
+                loadYoutubePlaylists();
+                loadYoutubeLiked();
+                loadYoutubeSaved();
+                displayDeviceFiles(deviceFiles, 'all');
+                
+            } catch (error) {
+                console.error('Lỗi tải stats:', error);
+                document.getElementById('totalPlaylists').textContent = '50';
+                document.getElementById('totalLiked').textContent = '47';
+                document.getElementById('totalVideos').textContent = '2';
+                deviceFiles = [];
+                displayDeviceFiles([], 'all');
+            }
+        }
+
+        async function loadYoutubeVideos() {
+            const grid = document.getElementById('youtubeVideos');
+            
+            try {
+                const res = await fetch('/api/youtube/my-videos');
+                const data = await res.json();
+                
+                if (data.items && data.items.length > 0) {
+                    displayMyVideos(data.items);
+                    document.getElementById('totalVideos').textContent = data.items.length;
+                } else {
+                    displayMyVideos(myRealVideos);
+                    document.getElementById('totalVideos').textContent = myRealVideos.length;
+                }
+            } catch (error) {
+                console.error('Lỗi tải video:', error);
+                displayMyVideos(myRealVideos);
+                document.getElementById('totalVideos').textContent = myRealVideos.length;
+            }
+        }
+
+        function displayMyVideos(videos) {
+            const grid = document.getElementById('youtubeVideos');
+            
+            if (videos && videos.length > 0) {
+                grid.innerHTML = videos.map(video => {
+                    const videoId = video.id?.videoId || video.id;
+                    const title = video.snippet?.title || video.title;
+                    const channel = video.snippet?.channelTitle || video.channel || 'Kênh của bạn';
+                    const thumbnail = video.snippet?.thumbnails?.medium?.url || video.thumbnail || `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+                    const publishedAt = video.snippet?.publishedAt ? new Date(video.snippet.publishedAt).toLocaleDateString('vi-VN') : '2024';
+                    
+                    const escapedTitle = title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    
+                    return `
+                        <div class="video-item" onclick="playVideo('${videoId}', '${escapedTitle}', '${channel}', '${thumbnail}')">
+                            <img src="${thumbnail}" class="video-thumb" onerror="this.src='https://i.ytimg.com/vi/default/mqdefault.jpg'">
+                            <div class="video-info">
+                                <div class="video-title">${title.substring(0, 50)}...</div>
+                                <div class="video-channel">${channel}</div>
+                                <div class="video-meta">
+                                    <span>📅 ${publishedAt}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">Không có video</p>';
+            }
+        }
+
+        // ===== LOAD PLAYLIST =====
+async function loadYoutubePlaylists() {
+    const grid = document.getElementById('youtubePlaylists');
+    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Đang tải playlist...</p>';
+    
+    try {
+        const res = await fetch('/api/youtube/playlists');
+        const data = await res.json();
+        
+        console.log('📦 Dữ liệu playlist:', data);
+        
+        if (data.items && data.items.length > 0) {
+            document.getElementById('totalPlaylists').textContent = data.items.length;
+            
+            grid.innerHTML = data.items.map(playlist => {
+                const playlistId = playlist.id;
+                const title = playlist.snippet?.title || 'Không có tiêu đề';
+                const channel = playlist.snippet?.channelTitle || 'Không rõ';
+                const thumbnail = playlist.snippet?.thumbnails?.medium?.url || 
+                                 playlist.snippet?.thumbnails?.default?.url || 
+                                 'https://i.ytimg.com/vi/default/mqdefault.jpg';
+                const videoCount = playlist.contentDetails?.itemCount || 0;
+                
+                return `
+                    <div class="playlist-item" onclick="openPlaylist('${playlistId}', '${title.replace(/'/g, "\\'")}')">
+                        <img src="${thumbnail}" class="playlist-thumb" onerror="this.src='https://i.ytimg.com/vi/default/mqdefault.jpg'">
+                        <div class="playlist-info">
+                            <div class="playlist-title">${title.substring(0, 40)}...</div>
+                            <div class="playlist-meta">
+                                <span>📋 ${videoCount} videos</span>
+                                <span>•</span>
+                                <span>${channel}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Không có playlist</p>';
+        }
+    } catch (error) {
+        console.error('❌ Lỗi tải playlist:', error);
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Lỗi tải playlist</p>';
+    }
+}
+
+        // ===== LOAD VIDEO ĐÃ THÍCH =====
+async function loadYoutubeLiked() {
+    const grid = document.getElementById('youtubeLiked');
+    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Đang tải video đã thích...</p>';
+    
+    try {
+        // Gọi API lấy video đã thích
+        const res = await fetch('/api/youtube/liked');
+        const data = await res.json();
+        
+        console.log('📦 Dữ liệu video đã thích:', data);
+        
+        // API trả về items trong data.items
+        if (data.items && data.items.length > 0) {
+            document.getElementById('totalLiked').textContent = data.items.length;
+            
+            // Hiển thị video
+            grid.innerHTML = data.items.map(video => {
+                // Lấy thông tin video
+                const videoId = video.id;
+                const title = video.snippet?.title || 'Không có tiêu đề';
+                const channel = video.snippet?.channelTitle || 'Không rõ';
+                const thumbnail = video.snippet?.thumbnails?.medium?.url || 
+                                 video.snippet?.thumbnails?.default?.url || 
+                                 'https://i.ytimg.com/vi/default/mqdefault.jpg';
+                
+                // Lấy thống kê nếu có
+                const views = video.statistics?.viewCount ? 
+                    parseInt(video.statistics.viewCount).toLocaleString() : '0';
+                const likes = video.statistics?.likeCount ? 
+                    parseInt(video.statistics.likeCount).toLocaleString() : '0';
+                
+                return `
+                    <div class="video-item" onclick="playVideo('${videoId}', '${title.replace(/'/g, "\\'")}', '${channel}', '${thumbnail}')">
+                        <img src="${thumbnail}" class="video-thumb" onerror="this.src='https://i.ytimg.com/vi/default/mqdefault.jpg'">
+                        <div class="video-info">
+                            <div class="video-title">${title.substring(0, 50)}...</div>
+                            <div class="video-channel">${channel}</div>
+                            <div class="video-meta">
+                                <span>👁️ ${views}</span>
+                                <span>❤️ ${likes}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Chưa có video đã thích</p>';
+        }
+    } catch (error) {
+        console.error('❌ Lỗi tải video đã thích:', error);
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Lỗi tải video đã thích</p>';
+    }
+}
+        async function loadYoutubeSaved() {
+            const grid = document.getElementById('youtubeSaved');
+            try {
+                const res = await fetch('/api/saved-videos');
+                const videos = await res.json();
+                
+                if (videos.length > 0) {
+                    grid.innerHTML = videos.map(video => `
+                        <div class="video-item" onclick="playVideo('${video.videoId}', '${video.title}', '${video.channel}', '${video.thumbnail}')">
+                            <img src="${video.thumbnail}" class="video-thumb">
+                            <div class="video-info">
+                                <div class="video-title">${video.title}</div>
+                                <div class="video-channel">${video.channel}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Chưa lưu video nào</p>';
+                }
+            } catch (error) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Lỗi tải video đã lưu</p>';
+            }
+        }
+
+        function displayDeviceFiles(files, type = 'all') {
+            const grid = document.getElementById('deviceFiles');
+            
+            if (!files || files.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-secondary);">Chưa có file nào</p>';
+                return;
+            }
+            
+            let filtered = files;
+            if (type !== 'all') {
+                filtered = files.filter(f => f.type === type);
+            }
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-secondary);">Không có file ${type === 'image' ? 'ảnh' : type === 'video' ? 'video' : 'âm thanh'} nào</p>`;
+                return;
+            }
+            
+            grid.innerHTML = filtered.map(file => {
+                let icon = '📄';
+                let iconColor = '#64748b';
+                
+                if (file.type === 'image') {
+                    icon = '📸';
+                    iconColor = '#4caf50';
+                } else if (file.type === 'video') {
+                    icon = '🎥';
+                    iconColor = '#ff0000';
+                } else if (file.type === 'audio') {
+                    icon = '🎵';
+                    iconColor = '#ff4081';
+                }
+                
+                const fileName = file.name || 'Không tên';
+                const fileSize = file.size || '0 MB';
+                const uploadedDate = file.uploadedAt ? new Date(file.uploadedAt).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN');
+                const isSelected = selectedFiles.has(file.id.toString());
+                
+                return `
+                    <div class="device-file-card" data-file-id="${file.id}" onclick="openDeviceFile('${file.url}', '${file.type}', '${fileName.replace(/'/g, "\\'")}')">
+                        <div class="file-checkbox ${isSelected ? 'checked' : ''}" 
+                             data-file-id="${file.id}"
+                             onclick="event.stopPropagation(); toggleFileSelection('${file.id}', this)"></div>
+                        
+                        ${file.type === 'image' ? `
+                            <div class="file-thumbnail">
+                                <img src="${file.url}" alt="${fileName}" onerror="this.src='https://via.placeholder.com/300x200?text=Image+Error'">
+                                <span class="file-type-badge" style="background: ${iconColor}">📸 Ảnh</span>
+                            </div>
+                        ` : file.type === 'video' ? `
+                            <div class="file-thumbnail video-thumbnail">
+                                <video src="${file.url}" preload="metadata"></video>
+                                <span class="file-type-badge" style="background: ${iconColor}">🎥 Video</span>
+                                <span class="video-duration">${file.duration || '--:--'}</span>
+                                <span class="play-icon">▶️</span>
+                            </div>
+                        ` : `
+                            <div class="file-icon-large" style="background: ${iconColor}20; color: ${iconColor}">
+                                ${icon}
+                            </div>
+                        `}
+                        
+                        <div class="file-info">
+                            <div class="file-name">${fileName.substring(0, 40)}${fileName.length > 40 ? '...' : ''}</div>
+                            <div class="file-meta">
+                                <span>${fileSize}</span>
+                                <span>•</span>
+                                <span>${uploadedDate}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="file-actions">
+                            <button class="file-action-btn" onclick="event.stopPropagation(); downloadFile('${file.url}', '${fileName.replace(/'/g, "\\'")}')" title="Tải xuống">📥</button>
+                            <button class="file-action-btn" onclick="event.stopPropagation(); deleteDeviceFile(${file.id})" title="Xóa">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openDeviceFile(url, type, name) {
+            if (type === 'image') {
+                openImageViewer(url, name);
+            } else if (type === 'video') {
+                openVideoPlayer(url, name);
+            } else {
+                window.open(url, '_blank');
+            }
+        }
+
+        function openImageViewer(url, name) {
+            const modal = document.createElement('div');
+            modal.className = 'image-viewer-modal';
+            modal.innerHTML = `
+                <div class="image-viewer-container">
+                    <div class="image-viewer-header">
+                        <span class="image-title">${name}</span>
+                        <button class="close-image-btn" onclick="this.closest('.image-viewer-modal').remove()">✕</button>
+                    </div>
+                    <div class="image-viewer-content">
+                        <img src="${url}" alt="${name}" class="viewer-image">
+                    </div>
+                    <div class="image-viewer-footer">
+                        <button class="viewer-btn" onclick="downloadFile('${url}', '${name}')">📥 Tải xuống</button>
+                        <button class="viewer-btn close" onclick="this.closest('.image-viewer-modal').remove()">✕ Đóng</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function openVideoPlayer(url, name) {
+            const modal = document.createElement('div');
+            modal.className = 'video-player-modal';
+            modal.innerHTML = `
+                <div class="video-player-container">
+                    <div class="video-player-header">
+                        <span class="video-title">${name}</span>
+                        <button class="close-video-btn" onclick="this.closest('.video-player-modal').remove()">✕</button>
+                    </div>
+                    <div class="video-player-content">
+                        <video src="${url}" controls autoplay class="device-video-player"></video>
+                    </div>
+                    <div class="video-player-footer">
+                        <button class="player-btn" onclick="this.closest('.video-player-modal').querySelector('video').play()">▶️ Phát</button>
+                        <button class="player-btn" onclick="this.closest('.video-player-modal').querySelector('video').pause()">⏸️ Tạm dừng</button>
+                        <button class="player-btn" onclick="downloadFile('${url}', '${name}')">📥 Tải xuống</button>
+                        <button class="player-btn close" onclick="this.closest('.video-player-modal').remove()">✕ Đóng</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function deleteDeviceFile(id) {
+            if (confirm('Bạn có chắc muốn xóa file này?')) {
+                try {
+                    const res = await fetch(`/api/device/file/${id}`, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (data.success) {
+                        selectedFiles.delete(id.toString());
+                        updateBulkDownloadButton();
+                        
+                        showNotification('✅ Đã xóa file thành công!');
+                        
+                        const filesRes = await fetch('/api/device/files');
+                        deviceFiles = await filesRes.json();
+                        document.getElementById('totalFiles').textContent = deviceFiles.length;
+                        
+                        const activeTab = document.querySelector('#deviceColumn .column-tab.active');
+                        if (activeTab) {
+                            const tabText = activeTab.textContent;
+                            if (tabText.includes('Ảnh')) switchDeviceTab('image');
+                            else if (tabText.includes('Video')) switchDeviceTab('video');
+                            else if (tabText.includes('Âm thanh')) switchDeviceTab('audio');
+                            else switchDeviceTab('all');
+                        } else {
+                            displayDeviceFiles(deviceFiles, 'all');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Lỗi xóa file:', error);
+                    showNotification('❌ Xóa file thất bại');
+                }
+            }
+        }
+
+        function downloadFile(url, filename) {
+            fetch(url)
+                .then(response => response.blob())
+                .then(blob => {
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = filename || 'download';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(blobUrl);
+                    
+                    showNotification(`✅ Đã tải file: ${filename}`, 2000);
+                })
+                .catch(error => {
+                    console.error('Lỗi tải file:', error);
+                    showNotification('❌ Tải file thất bại', 2000);
+                });
+        }
+
+        // ===== UPLOAD FUNCTIONS =====
+        async function uploadFile(input) {
+            const files = input.files;
+            if (files.length === 0) return;
+
+            await processUpload(files);
+            input.value = '';
+        }
+
+        async function uploadFolder(input) {
+            const files = input.files;
+            if (files.length === 0) return;
+
+            showNotification(`📁 Đã chọn ${files.length} file`, 2000);
+            await processUpload(files);
+            input.value = '';
+        }
+
+        async function processUpload(files) {
+            const progressDiv = document.getElementById('uploadProgress');
+            const progressFill = document.getElementById('uploadProgressFill');
+            const uploadStatus = document.getElementById('uploadStatus');
+            
+            progressDiv.style.display = 'block';
+            progressFill.style.width = '0%';
+            uploadStatus.textContent = `Đang chuẩn bị ${files.length} file...`;
+
+            const formData = new FormData();
+            let validFiles = 0;
+            let invalidFiles = 0;
+            const invalidFileNames = [];
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileType = file.type.split('/')[0];
+                const fileExt = file.name.split('.').pop().toLowerCase();
+                
+                const allowedImages = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+                const allowedVideos = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mkv', 'flv', 'wmv'];
+                const allowedAudio = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'wma'];
+                const allowedDocs = ['pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'ppt', 'pptx', 'csv'];
+                
+                const isImage = fileType === 'image' || allowedImages.includes(fileExt);
+                const isVideo = fileType === 'video' || allowedVideos.includes(fileExt);
+                const isAudio = fileType === 'audio' || allowedAudio.includes(fileExt);
+                const isDoc = allowedDocs.includes(fileExt);
+                
+                if (isImage || isVideo || isAudio || isDoc) {
+                    formData.append('files', file);
+                    validFiles++;
+                    
+                    const percent = Math.round((i + 1) / files.length * 50);
+                    progressFill.style.width = percent + '%';
+                    uploadStatus.textContent = `Đang xử lý file ${i + 1}/${files.length}...`;
+                } else {
+                    invalidFiles++;
+                    invalidFileNames.push(file.name);
+                }
+            }
+
+            if (validFiles === 0) {
+                showInvalidFilesToast(invalidFileNames);
+                progressDiv.style.display = 'none';
+                return;
+            }
+
+            uploadStatus.textContent = `Đang tải lên ${validFiles} file...`;
+
+            try {
+                const res = await fetch('/api/device/upload-multiple', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await res.json();
+                
+                if (data.success) {
+                    progressFill.style.width = '100%';
+                    uploadStatus.textContent = `✅ Upload thành công ${validFiles} file!`;
+                    
+                    let message = `✅ Upload thành công ${validFiles} file!`;
+                    if (invalidFiles > 0) {
+                        message += ` (${invalidFiles} file không hợp lệ)`;
+                        showInvalidFilesToast(invalidFileNames);
+                    }
+                    showNotification(message, 3000);
+                    
+                    setTimeout(async () => {
+                        const filesRes = await fetch('/api/device/files');
+                        deviceFiles = await filesRes.json();
+                        document.getElementById('totalFiles').textContent = deviceFiles.length;
+                        
+                        selectedFiles.clear();
+                        updateBulkDownloadButton();
+                        
+                        const activeTab = document.querySelector('#deviceColumn .column-tab.active');
+                        if (activeTab) {
+                            const tabText = activeTab.textContent;
+                            if (tabText.includes('Ảnh')) switchDeviceTab('image');
+                            else if (tabText.includes('Video')) switchDeviceTab('video');
+                            else if (tabText.includes('Âm thanh')) switchDeviceTab('audio');
+                            else switchDeviceTab('all');
+                        } else {
+                            displayDeviceFiles(deviceFiles, 'all');
+                        }
+                        
+                        setTimeout(() => {
+                            progressDiv.style.display = 'none';
+                        }, 2000);
+                    }, 500);
+                }
+            } catch (error) {
+                console.error('Lỗi upload:', error);
+                uploadStatus.textContent = '❌ Upload thất bại';
+                showNotification('❌ Upload thất bại', 3000);
+                
+                setTimeout(() => {
+                    progressDiv.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        function showInvalidFilesToast(files) {
+            const toast = document.createElement('div');
+            toast.className = 'invalid-file-toast';
+            toast.innerHTML = `
+                <strong>⚠️ File không hợp lệ</strong><br>
+                ${files.slice(0, 3).join('<br>')}
+                ${files.length > 3 ? `<br>...và ${files.length - 3} file khác` : ''}
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 4000);
+        }
+
+        // ===== DRAG AND DROP HANDLERS =====
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('uploadArea').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('uploadArea').classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('uploadArea').classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processUpload(files);
+            }
+        }
+
+        
+
+        // ===== YOUTUBE PLAYER FUNCTIONS =====
+        function loadYouTubeAPI() {
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.body.appendChild(tag);
+        }
+
+        window.onYouTubeIframeAPIReady = function() {
+            console.log('YouTube API ready');
+        };
+
+        function playVideo(videoId, title, channel, thumb) {
+            currentPlaylist = [{ id: videoId, title, channel, thumb }];
+            currentIndex = 0;
+            
+            document.getElementById('currentPlaylistName').textContent = title;
+            document.getElementById('playerModal').classList.add('active');
+            document.getElementById('playlistSidebar').innerHTML = `
+                <div class="playlist-item active">
+                    <img src="${thumb}" class="item-thumb">
+                    <div>
+                        <div>${title}</div>
+                        <div style="font-size: 0.8rem;">${channel}</div>
+                    </div>
+                </div>
+            `;
+            
+            closeSettingsMenu();
+            
+            if (!player) {
+                player = new YT.Player('youtube-player', {
+                    videoId: videoId,
+                    playerVars: {
+                        'autoplay': 1,
+                        'controls': 0,
+                        'rel': 0,
+                        'iv_load_policy': 3,
+                        'modestbranding': 1
+                    },
+                    events: {
+                        'onReady': onPlayerReady,
+                        'onStateChange': onPlayerStateChange
+                    }
+                });
+            } else {
+                player.loadVideoById(videoId);
+            }
+            
+            setTimeout(() => {
+                if (player && player.setPlaybackRate) {
+                    player.setPlaybackRate(currentSpeed);
+                }
+            }, 1000);
+        }
+
+        function openPlaylist(playlistId, playlistName) {
+            document.getElementById('currentPlaylistName').textContent = playlistName;
+            document.getElementById('playerModal').classList.add('active');
+            closeSettingsMenu();
+            
+            fetch(`/api/youtube/playlist/${playlistId}`)
+                .then(res => res.json())
+                .then(data => {
+                    currentPlaylist = data.items.map(item => ({
+                        id: item.snippet.resourceId.videoId,
+                        title: item.snippet.title,
+                        channel: item.snippet.channelTitle,
+                        thumb: item.snippet.thumbnails.medium.url
+                    }));
+                    
+                    document.getElementById('playlistCount').textContent = currentPlaylist.length + ' videos';
+                    displayPlaylistItems();
+                    playVideo(currentPlaylist[0].id, currentPlaylist[0].title, currentPlaylist[0].channel, currentPlaylist[0].thumb);
+                });
+        }
+
+        function displayPlaylistItems() {
+            const sidebar = document.getElementById('playlistSidebar');
+            sidebar.innerHTML = currentPlaylist.map((video, index) => `
+                <div class="playlist-item ${index === currentIndex ? 'active' : ''}" onclick="playVideoAtIndex(${index})">
+                    <img src="${video.thumb}" class="item-thumb">
+                    <div>
+                        <div>${video.title.substring(0, 30)}...</div>
+                        <div style="font-size: 0.7rem;">${video.channel}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playVideoAtIndex(index) {
+            currentIndex = index;
+            const video = currentPlaylist[index];
+            player.loadVideoById(video.id);
+            document.getElementById('currentPlaylistName').textContent = video.title;
+            updatePlaylistHighlight();
+            
+            setTimeout(() => {
+                if (player && player.setPlaybackRate) {
+                    player.setPlaybackRate(currentSpeed);
+                }
+            }, 1000);
+        }
+
+        function updatePlaylistHighlight() {
+            document.querySelectorAll('.playlist-item').forEach((item, index) => {
+                if (index === currentIndex) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            updateProgress();
+            document.getElementById('duration').textContent = formatTime(player.getDuration());
+            startProgressUpdate();
+            
+            if (player && player.setPlaybackRate) {
+                player.setPlaybackRate(currentSpeed);
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            const btn = document.getElementById('playPauseBtn');
+            if (event.data === YT.PlayerState.PLAYING) {
+                btn.textContent = '⏸️';
+                if (player && player.setPlaybackRate && player.getPlaybackRate() !== currentSpeed) {
+                    player.setPlaybackRate(currentSpeed);
+                }
+                updateQualityBadge();
+            } else if (event.data === YT.PlayerState.PAUSED) {
+                btn.textContent = '▶️';
+            } else if (event.data === YT.PlayerState.ENDED) {
+                if (repeatMode) {
+                    playVideoAtIndex(currentIndex);
+                } else if (currentIndex < currentPlaylist.length - 1) {
+                    playVideoAtIndex(currentIndex + 1);
+                } else {
+                    closePlayer();
+                }
+            }
+        }
+
+        function startProgressUpdate() {
+            if (progressInterval) clearInterval(progressInterval);
+            progressInterval = setInterval(updateProgress, 1000);
+        }
+
+        function updateProgress() {
+            if (player && player.getCurrentTime) {
+                const current = player.getCurrentTime();
+                const duration = player.getDuration();
+                const percent = (current / duration) * 100;
+                
+                document.getElementById('progressFill').style.width = percent + '%';
+                document.getElementById('currentTime').textContent = formatTime(current);
+            }
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' + secs : secs}`;
+        }
+
+        function seekVideo(event) {
+            if (!player) return;
+            const bar = document.getElementById('progressBar');
+            const rect = bar.getBoundingClientRect();
+            const pos = (event.clientX - rect.left) / rect.width;
+            player.seekTo(pos * player.getDuration(), true);
+        }
+
+        function togglePlayPause() {
+            if (!player) return;
+            const state = player.getPlayerState();
+            if (state === YT.PlayerState.PLAYING) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+            }
+        }
+
+        function previousVideo() {
+            if (currentIndex > 0) {
+                playVideoAtIndex(currentIndex - 1);
+            } else if (repeatMode && currentPlaylist.length > 0) {
+                playVideoAtIndex(currentPlaylist.length - 1);
+            }
+        }
+
+        function nextVideo() {
+            if (currentIndex < currentPlaylist.length - 1) {
+                playVideoAtIndex(currentIndex + 1);
+            } else if (repeatMode && currentPlaylist.length > 0) {
+                playVideoAtIndex(0);
+            } else {
+                closePlayer();
+            }
+        }
+
+        function toggleShuffle() {
+            shuffleMode = !shuffleMode;
+            document.getElementById('shuffleBtn').classList.toggle('active');
+        }
+
+        function toggleRepeat() {
+            repeatMode = !repeatMode;
+            document.getElementById('repeatBtn').classList.toggle('active');
+        }
+
+        function toggleMute() {
+            if (!player) return;
+            if (player.isMuted()) {
+                player.unMute();
+                document.getElementById('muteBtn').textContent = '🔊';
+            } else {
+                player.mute();
+                document.getElementById('muteBtn').textContent = '🔇';
+            }
+        }
+
+        // ===== QUALITY FUNCTIONS =====
+        function showQualityInfo() {
+            showNotification('📺 YouTube tự động điều chỉnh chất lượng', 3000);
+        }
+
+        function updateQualityBadge() {
+            if (!player || !player.getPlaybackQuality) return;
+            
+            const quality = player.getPlaybackQuality();
+            const qualityMap = {
+                'hd2160': '4K',
+                'hd1440': '2K',
+                'hd1080': '1080p',
+                'hd720': '720p',
+                'large': '480p',
+                'medium': '360p',
+                'small': '240p',
+                'tiny': '144p',
+                'auto': 'Auto'
+            };
+            
+            let icon = '🔹';
+            const qualityText = qualityMap[quality] || quality;
+            
+            if (qualityText.includes('4K')) icon = '🔷';
+            else if (qualityText.includes('2K')) icon = '🔷';
+            else if (qualityText.includes('1080p')) icon = '🔶';
+            else if (qualityText.includes('720p')) icon = '🔸';
+            
+            document.getElementById('currentQualityBadge').innerHTML = `${icon} ${qualityText}`;
+        }
+
+        // ===== SETTINGS MENU FUNCTIONS =====
+        function toggleSettingsMenu() {
+            const menu = document.getElementById('settingsMenu');
+            menu.classList.toggle('show');
+        }
+
+        function closeSettingsMenu() {
+            const menu = document.getElementById('settingsMenu');
+            menu.classList.remove('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('settingsMenu');
+            const btn = document.getElementById('settingsBtn');
+            const qualityBadge = document.getElementById('currentQualityBadge');
+            const speedBadge = document.getElementById('currentSpeedBadge');
+            
+            if (menu && btn && qualityBadge && speedBadge) {
+                if (!btn.contains(event.target) && !menu.contains(event.target) && 
+                    !qualityBadge.contains(event.target) && !speedBadge.contains(event.target)) {
+                    menu.classList.remove('show');
+                }
+            }
+        });
+
+        function setSpeed(speed) {
+            currentSpeed = speed;
+            
+            document.querySelectorAll('.speed-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            
+            const speedOptions = document.querySelectorAll('.speed-option');
+            for (let opt of speedOptions) {
+                if (opt.textContent.includes(speed.toFixed(2) + 'x') || 
+                    (speed === 1.0 && opt.textContent.includes('Bình thường'))) {
+                    opt.classList.add('active');
+                    break;
+                }
+            }
+            
+            document.getElementById('currentSpeedBadge').innerHTML = `⚡ ${speed.toFixed(2)}x`;
+            
+            if (player && player.setPlaybackRate) {
+                player.setPlaybackRate(speed);
+            }
+            
+            showNotification(`Tốc độ: ${speed.toFixed(2)}x`);
+        }
+
+        function showNotification(message, duration = 2000) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.left = '50%';
+            notification.style.transform = 'translateX(-50%)';
+            notification.style.background = 'var(--navbar-bg)';
+            notification.style.color = 'white';
+            notification.style.padding = '12px 24px';
+            notification.style.borderRadius = '30px';
+            notification.style.zIndex = '3000';
+            notification.style.boxShadow = 'var(--shadow-hover)';
+            notification.style.animation = 'fadeInOut 2s ease';
+            notification.style.maxWidth = '90%';
+            notification.style.textAlign = 'center';
+            notification.style.fontSize = '0.9rem';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, duration);
+        }
+
+        // ===== FULLSCREEN FUNCTIONS =====
+        function toggleFullscreen() {
+            const modal = document.getElementById('playerModal');
+            const navbar = document.querySelector('.navbar');
+            
+            if (!document.fullscreenElement) {
+                if (modal.requestFullscreen) {
+                    modal.requestFullscreen();
+                } else if (modal.webkitRequestFullscreen) {
+                    modal.webkitRequestFullscreen();
+                } else if (modal.msRequestFullscreen) {
+                    modal.msRequestFullscreen();
+                }
+                modal.classList.add('fullscreen');
+                if (navbar) {
+                    navbar.style.display = 'none';
+                }
+                showNotification('🔊 Nhấn ESC hoặc nút ✕ để thoát', 2000);
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                modal.classList.remove('fullscreen');
+                if (navbar) {
+                    navbar.style.display = 'flex';
+                }
+            }
+            closeSettingsMenu();
+        }
+
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+        document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+        function handleFullscreenChange() {
+            const modal = document.getElementById('playerModal');
+            const navbar = document.querySelector('.navbar');
+            
+            if (!document.fullscreenElement) {
+                modal.classList.remove('fullscreen');
+                if (navbar) {
+                    navbar.style.display = 'flex';
+                }
+            } else {
+                modal.classList.add('fullscreen');
+                if (navbar) {
+                    navbar.style.display = 'none';
+                }
+            }
+        }
+// ===== MỞ PLAYLIST =====
+async function openPlaylist(playlistId, playlistName) {
+    document.getElementById('currentPlaylistName').textContent = playlistName;
+    document.getElementById('playerModal').classList.add('active');
+    
+    try {
+        const res = await fetch(`/api/youtube/playlist/${playlistId}`);
+        const data = await res.json();
+        
+        console.log('📦 Dữ liệu playlist videos:', data);
+        
+        if (data.items && data.items.length > 0) {
+            currentPlaylist = data.items.map(item => ({
+                id: item.snippet?.resourceId?.videoId || item.snippet?.videoId,
+                title: item.snippet?.title || 'Không có tiêu đề',
+                channel: item.snippet?.channelTitle || 'Không rõ',
+                thumb: item.snippet?.thumbnails?.medium?.url || 
+                      item.snippet?.thumbnails?.default?.url || 
+                      'https://i.ytimg.com/vi/default/mqdefault.jpg'
+            }));
+            
+            document.getElementById('playlistCount').textContent = currentPlaylist.length + ' videos';
+            
+            // Hiển thị danh sách playlist
+            const sidebar = document.getElementById('playlistSidebar');
+            sidebar.innerHTML = currentPlaylist.map((video, index) => `
+                <div class="playlist-item ${index === 0 ? 'active' : ''}" onclick="playVideoAtIndex(${index})">
+                    <img src="${video.thumb}" class="item-thumb" onerror="this.src='https://i.ytimg.com/vi/default/mqdefault.jpg'">
+                    <div>
+                        <div>${video.title.substring(0, 30)}...</div>
+                        <div style="font-size: 0.7rem;">${video.channel}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Phát video đầu tiên
+            if (currentPlaylist.length > 0) {
+                playVideo(currentPlaylist[0].id, currentPlaylist[0].title, 
+                         currentPlaylist[0].channel, currentPlaylist[0].thumb);
+            }
+        }
+    } catch (error) {
+        console.error('❌ Lỗi mở playlist:', error);
+        showNotification('❌ Không thể tải playlist', 3000);
+    }
+}
+        // ===== TIMER FUNCTIONS =====
+        function startTimer() {
+            const hours = parseInt(document.getElementById('timerHours').value) || 0;
+            const minutes = parseInt(document.getElementById('timerMinutes').value) || 0;
+            
+            if (hours === 0 && minutes === 0) {
+                showNotification('Vui lòng nhập thời gian hẹn giờ');
+                return;
+            }
+            
+            const totalSeconds = (hours * 3600) + (minutes * 60);
+            
+            document.getElementById('timerStartBtn').style.display = 'none';
+            document.getElementById('timerDisplay').style.display = 'inline';
+            
+            let remaining = totalSeconds;
+            timerInterval = setInterval(() => {
+                remaining--;
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                document.getElementById('timerDisplay').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    if (player) player.pauseVideo();
+                    showNotification('⏰ Hết giờ!', 3000);
+                    document.getElementById('timerStartBtn').style.display = 'inline';
+                    document.getElementById('timerDisplay').style.display = 'none';
+                }
+            }, 1000);
+            
+            showNotification(`⏰ Hẹn giờ ${hours} giờ ${minutes} phút`);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            document.getElementById('timerStartBtn').style.display = 'inline';
+            document.getElementById('timerDisplay').style.display = 'none';
+        }
+
+        function logout() {
+            window.location.href = '/auth/logout';
+        }
+
+        function showInColumn(column, tab) {
+            if (column === 'youtube') {
+                if (tab === 'videos') switchYoutubeTab('videos');
+                else if (tab === 'playlists') switchYoutubeTab('playlists');
+                else if (tab === 'liked') switchYoutubeTab('liked');
+            } else if (column === 'device') {
+                switchDeviceTab('all');
+            }
+            
+            document.getElementById(column + 'Column').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closePlayer() {
+            if (player) {
+                player.stopVideo();
+            }
+            document.getElementById('playerModal').classList.remove('active');
+            
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+            
+            const navbar = document.querySelector('.navbar');
+            if (navbar) {
+                navbar.style.display = 'flex';
+            }
+            
+            stopTimer();
+        }
+
+        // ===== INIT =====
+        loadYouTubeAPI();
+        loadStats();
+
+        // Thêm style cho notification
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+                10% { opacity: 1; transform: translateX(-50%) translateY(0); }
+                90% { opacity: 1; transform: translateX(-50%) translateY(0); }
+                100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+// ===== KIỂM TRA KÊNH YOUTUBE =====
+async function checkChannelInfo() {
+    // Tìm nút đang được click
+    const buttons = document.querySelectorAll('[onclick="checkChannelInfo()"]');
+    const btn = buttons[buttons.length - 1]; // Lấy nút cuối cùng (nếu có nhiều)
+    
+    if (!btn) return;
+    
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span>⏳</span> Đang kiểm tra...';
+    btn.disabled = true;
+    
+    try {
+        console.log('🔄 Đang gọi API kiểm tra kênh...');
+        const response = await fetch('/api/youtube/channel-info');
+        const data = await response.json();
+        
+        console.log('📦 Kết quả:', data);
+        
+        if (data.success) {
+            const channel = data.channel;
+            showNotification(`✅ Tìm thấy kênh: ${channel.title}\n📹 Số video: ${channel.videoCount || 0}`, 5000);
+            
+            // Kiểm tra xem có video không
+            if (channel.videoCount > 0) {
+                setTimeout(() => {
+                    refreshVideos();
+                }, 1000);
+            } else {
+                showNotification('⚠️ Kênh chưa có video nào', 3000);
+            }
+        } else {
+            showNotification(`❌ ${data.message || 'Không thể lấy thông tin kênh'}`, 4000);
+            
+            // Hiển thị hướng dẫn
+            if (data.message && data.message.includes('tạo kênh')) {
+                setTimeout(() => {
+                    showNotification('📝 Hãy tạo kênh YouTube trước: youtube.com/create_channel', 6000);
+                }, 1000);
+            }
+        }
+    } catch (error) {
+        console.error('❌ Lỗi kết nối:', error);
+        showNotification('❌ Không thể kết nối đến server. Kiểm tra server đã chạy chưa?', 4000);
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+
+async function refreshVideos() {
+    showNotification('🔄 Đang làm mới danh sách video...', 2000);
+    
+    // Làm mới tab videos
+    const activeTab = document.querySelector('#youtubeColumn .column-tab.active');
+    if (activeTab && activeTab.textContent.includes('Videos')) {
+        await loadYoutubeVideos();
+    } else {
+        switchYoutubeTab('videos');
+    }
+    
+    showNotification('✅ Đã làm mới danh sách video', 2000);
+}
+    </script>
+</body>
+</html>
